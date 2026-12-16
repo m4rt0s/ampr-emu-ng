@@ -22,8 +22,8 @@ body:
     id: version
     attributes:
       label: ampr-emu-ng version
-      description: 'The version of the build, e.g. "v0.5.2". For a test build, name the zip.'
-      placeholder: "v0.5.2"
+      description: 'The version of the build, e.g. "v0.5.3". For a test build, name the zip.'
+      placeholder: "v0.5.3"
     validations:
       required: true
 
