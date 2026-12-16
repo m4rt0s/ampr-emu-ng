@@ -31,10 +31,10 @@ const LIBKERNEL: SceKernelModule = 0x2001;
 const HOOK_COUNT: usize = id::COUNT;
 /// Save data hooks in loaded system modules (rt/save.rs), not libkernel ids.
 #[cfg(not(feature = "mem_report"))]
-const SAVE_COUNT: usize = 3;
+const SAVE_COUNT: usize = 4;
 /// Debug builds add the save call probes (rt/save.rs `probe`).
 #[cfg(feature = "mem_report")]
-const SAVE_COUNT: usize = 3 + super::save::probe::COUNT;
+const SAVE_COUNT: usize = 4 + super::save::probe::COUNT;
 /// `sceKernelLoadStartModule` and `sceKernelLoadStartModuleForSysmodule`.
 const LOADER_COUNT: usize = 2;
 /// Ids that never install: the removed equeue queue classification hooks.
@@ -379,6 +379,8 @@ hook_table! {
 pub(crate) const SAVE_ICON: usize = 0;
 pub(crate) const SAVE_ICON_PATH: usize = 1;
 pub(crate) const SAVE_MOUNT3: usize = 2;
+/// Not save data: hooked by NID in its own module the same way (rt/np.rs).
+pub(crate) const NP_REACHABILITY: usize = 3;
 
 /// A symbol in a loaded system module: try the NID first (PS5 libraries
 /// export NIDs), then the plain name (debug SDKs and libkernel).
@@ -403,6 +405,11 @@ static SAVE_HOOKS: Table<SaveSpec, SAVE_COUNT> = Table([
         nid: c"ZP4e7rlzOUk",
         symbol: c"sceSaveDataMount3",
         replacement: super::save::mount3_emul as *mut c_void,
+    },
+    SaveSpec {
+        nid: c"KfGZg2y73oM",
+        symbol: c"sceNpCheckNpReachability",
+        replacement: super::np::check_reachability_emul as *mut c_void,
     },
     #[cfg(feature = "mem_report")]
     SaveSpec {

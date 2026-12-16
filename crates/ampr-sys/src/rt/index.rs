@@ -3055,12 +3055,28 @@ unsafe fn stat_impl(path: *const c_char, sb: *mut Stat) -> c_int {
     unsafe { stat_with(path, sb, real_posix_stat, b's') }
 }
 
+/// Gives an /app0 stat with no modification time one second past the epoch.
+/// A .pkg installed by the console can carry no dates, and the system's PFS
+/// then answers 0. Ghost of Tsushima compares the mtime of its level catalog
+/// with a last-seen value that starts at 0, takes 0 for "not changed", never
+/// loads it and stays on a black screen.
+unsafe fn date_undated(sb: *mut Stat) {
+    let mut st = unsafe { sb.read_unaligned() };
+    if st.st_mtim.tv_sec == 0 && st.st_mtim.tv_nsec == 0 {
+        st.st_mtim.tv_sec = 1;
+        unsafe { sb.write_unaligned(st) };
+    }
+}
+
 unsafe fn stat_with(path: *const c_char, sb: *mut Stat, real: RealStat, op: u8) -> c_int {
     let saved_errno = errno();
     let mut pbuf: EntryPath = [0; PATH_BUF];
     let mut l = unsafe { lookup_resident(path, &mut pbuf, true) };
     let rc = unsafe { stat_resolved(&mut l, &mut pbuf, path, sb, real) };
     if rc == 0 {
+        if matches!(l.state, Resident::Hit | Resident::Directory) {
+            unsafe { date_undated(sb) };
+        }
         set_errno(saved_errno);
     }
     stats::fs_event(op, how(&l), rc as i64, path);

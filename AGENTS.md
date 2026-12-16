@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Notes for coding agents working on ampr-emu-ng (version 0.5.3, GPL-3.0-or-later).
+Notes for coding agents working on ampr-emu-ng (version 0.5.4, GPL-3.0-or-later).
 
 ## Project
 
@@ -189,6 +189,13 @@ of its own SDK, so it never saved. Every other mount, BUSY included,
 passes through, as does every unmount (shared save mounts are under
 "Removed"). The debug build adds pass-through probes on 14
 more save and dialog calls (`probe` in `rt/save.rs`, `fs V` lines).
+`sceNpCheckNpReachability` is hooked the same way (`rt/np.rs`): its
+0x80b50001 (the console's network clock was never set) becomes 0x80550006
+(signed out), as Ghost of Tsushima shows the former as a CE-108111-2 box
+on every start. A stat of
+an indexed /app0 path never answers mtime 0 (`date_undated` in
+`rt/index.rs`): an installed .pkg can carry no dates, and Ghost of Tsushima
+reads 0 as "not changed", skips its level catalog and stays black.
 CI (`.github/workflows/build.yml`) runs the same commands; a pushed `v*` tag creates a draft release with both `.sprx` and `SHA256SUMS`.
 
 ## Conventions

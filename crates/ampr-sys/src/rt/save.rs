@@ -403,7 +403,7 @@ pub(crate) mod probe {
     type Raw6 = unsafe extern "C" fn(usize, usize, usize, usize, usize, usize) -> c_int;
 
     /// First save hook index of the probes (rt/hook.rs `SAVE_HOOKS`).
-    pub(crate) const FIRST: usize = 3;
+    pub(crate) const FIRST: usize = 4;
 
     macro_rules! probes {
         ($($f:ident $i:literal $name:literal;)*) => {$(

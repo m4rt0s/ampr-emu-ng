@@ -14,6 +14,7 @@ mod index_file;
 pub(crate) mod index_memory;
 mod index_view;
 mod libc_exports;
+mod np;
 pub(crate) mod pack;
 #[cfg(feature = "mem_report")]
 mod probe;
